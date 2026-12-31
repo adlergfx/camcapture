@@ -11,6 +11,9 @@
 
     <ItemGroup>
       <Content Include="appicon.ico" />
+      <None Update="elevate-permissions.ps1">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
     </ItemGroup>
 
     <ItemGroup>

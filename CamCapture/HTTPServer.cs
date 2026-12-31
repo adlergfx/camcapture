@@ -128,8 +128,17 @@ namespace CamCapture
             }
         }
 
-        public void Start(int port)
+        public enum StartResult
         {
+            Success,
+            AccessDenied,
+            Failed,
+        }
+
+        public StartResult Start(int port)
+        {
+            const int ERROR_ACCESS_DENIED = 5;
+            
             listener = new HttpListener();
             // Attention: pathes have to end with /
             listener.Prefixes.Add($"http://+:{port}/");
@@ -137,12 +146,23 @@ namespace CamCapture
             {
                 listener.Start();
                 HandleRequest = OnHandleRequest();
+                return StartResult.Success;
+            }
+            catch (HttpListenerException ex)
+            {
+                if (ex.ErrorCode == ERROR_ACCESS_DENIED)
+                {
+                    Log.Error($"Missing Permissions to bind to port {port}: {ex.Message}");
+                    Stop();
+                    return StartResult.AccessDenied;
+                }
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to Start Server - maybe missing permissions?");
-                Stop();
             }
+            Log.Error($"Failed to Start Server");
+            Stop();
+            return StartResult.Failed;
         }
 
         public void Stop()

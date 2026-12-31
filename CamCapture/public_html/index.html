@@ -93,7 +93,7 @@
             <span class="uri">/capture/{prefix?}</span>
             <span class="description">
                 Will capture a camera image and returns the filename of the capture.
-                On GET an optinal prefix can be set by route parameter.
+                On GET an optional prefix can be set by route parameter. The "_" is reserved and will be replaced with "-"
             </span>
         </div>
         <div class="route get">
@@ -108,7 +108,8 @@
             <span class="uri">/capture</span>
             <span class="description">
                 Will capture a camera image and returns the filename of the capture.
-                The prefix can be set in a json Object of the body in the format <code>{"prefix": "example"}</code>
+                The prefix can be set in a json Object of the body in the format <code>{"prefix": "example"}</code>.
+                The underscore "_" is reserved and will be replaced by an "-".
             </span>
         </div>
         <div class="route get">
@@ -135,7 +136,8 @@
             <span class="method">GET</span>
             <span class="uri">/image/{capturefile}</span>
             <span class="description">
-                <p>Will deliver the captured file as image e.g to view it in the browser or Error 404 if file does not exists.</p>
+                <p>Will deliver the captured file as image e.g to view it in the browser or Error 404 if file does not exists. If capturefile is not given, the last created file is returned</p>
+                
                 <p>Example: <code>/image/capture20260101120000.png</code></p>
             </span>
         </div>

@@ -1,42 +1,42 @@
-# Reserve HTTP URL — run once as Administrator
+# Reserve HTTP URL so CamCapture can run without admin rights.
+# Run once per port as Administrator. CamCapture also offers to run this itself.
+# Undo with: netsh http delete urlacl url=http://+:8083/
 
 param(
     [string]$Url = "http://+:8083/"
 )
 
 #-- require admin
-$isAdmin = ([Security.Principal.WindowsPrincipal]
-    [Security.Principal.WindowsIdentity]::GetCurrent())
-    .IsInRole([Security.Principal.WindowsBuiltInRole]::"Administrator")
-if (-not $isAdmin) {
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$principal = New-Object Security.Principal.WindowsPrincipal($identity)
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Error "Run this script as Administrator."
     exit 1
 }
 
-#-- resolve current user (with fallback)
-$Username = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-if (-not $Username) {
-    $Username = "$env:USERDOMAIN\$env:USERNAME"
+# netsh output is localized, so only look for the URL itself
+function Test-Reservation {
+    $out = netsh http show urlacl url=$Url | Out-String
+    return $out.Contains($Url)
 }
-Write-Host "User : $Username"
+
 Write-Host "URL  : $Url"
 
 #-- remove stale reservation if present
-netsh http show urlacl url=$Url 2>&1 | Out-Null
-if ($LASTEXITCODE -eq 0) {
+if (Test-Reservation) {
     Write-Host "Removing existing reservation..."
-    netsh http delete urlacl url=$Url 2>&1 | ForEach-Object { Write-Host $_ }
+    netsh http delete urlacl url=$Url | Out-Host
 }
 
-#-- add reservation, force immediate output
+#-- grant listen permission (GX) to the built-in Users group (BU).
+#   Independent of the Windows language and of which account was used to elevate.
 Write-Host "Adding reservation..."
-netsh http add urlacl url=$Url user=$Username 2>&1 | ForEach-Object { Write-Host $_ }
+netsh http add urlacl url=$Url "sddl=D:(A;;GX;;;BU)" | Out-Host
 
 #-- verify by querying back
-$check = netsh http show urlacl url=$Url 2>&1
-if ($LASTEXITCODE -eq 0) {
-    Write-Host "Verified — reservation is active." -ForegroundColor Green
-} else {
-    Write-Error "Reservation not found after adding. Check output above."
-    exit 1
+if (Test-Reservation) {
+    Write-Host "Verified - reservation is active." -ForegroundColor Green
+    exit 0
 }
+Write-Error "Reservation not found after adding. Check output above."
+exit 1

@@ -68,13 +68,18 @@ namespace CamCapture.core
         public TQueryFunc QueryFunc { set => queryFunc = value; }
 
 
+        
+        
         private bool onGetImage(HttpListenerRequest request, HttpListenerResponse response)
         {
             if (imageFunc == null) return false;
 
             string[] parts = request.Url?.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries) ?? new string[0];
-            if (parts.Length < 2 ) return false;
-            string? path = imageFunc(parts[1]);
+            string path = null;
+            if (parts.Length > 1 ) path = parts[1];
+            
+            path = imageFunc(path);
+            
 
             if (string.IsNullOrEmpty(path) || !File.Exists(path))
                 response.StatusCode = (int)HttpStatusCode.NotFound;
@@ -113,6 +118,17 @@ namespace CamCapture.core
             sendJson(response, res);
             return true;
         }
+        
+        /*
+        private bool getLastImage(HttpListenerRequest request, HttpListenerResponse response)
+        {
+            if (!Directory.Exists(Folder)) return null;
+
+            return new DirectoryInfo(Folder)
+                .EnumerateFiles($"{prefix}_*.png")
+                .MaxBy(f => f.CreationTimeUtc)
+                ?.FullName;
+        }*/
 
 
 
