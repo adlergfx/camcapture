@@ -38,7 +38,7 @@
                 <ComboBox x:Name="cbResolution" Margin="0,7,72,0" VerticalAlignment="Top" Height="23" Grid.RowSpan="1" HorizontalAlignment="Right" Width="120" ToolTip="Select Camera Resolution and Rate" IsEnabled="{Binding IsCameraDisabled}"/>
                 <Button x:Name="btnPlay" Content="4" Margin="0,7,41,0" VerticalAlignment="Top" Click="btnPlay_Click" FontFamily="Webdings" Height="23" IsEnabled="False" Grid.RowSpan="1" HorizontalAlignment="Right" Width="26" ToolTip="Start / Stop Camera"/>
                 <Button x:Name="btnShot" Content="·" Margin="0,7,8,0" VerticalAlignment="Top" Click="btnShot_Click" Height="23" FontFamily="Webdings" IsEnabled="{Binding CanTakeImage}" Grid.RowSpan="1" HorizontalAlignment="Right" Width="28" ToolTip="Take a Screenshot"/>
-                <CheckBox x:Name="cbPreview" Content="show Video" Margin="0,38,9,0" VerticalAlignment="Top" HorizontalAlignment="Right" Width="82" ToolTip="Show Camera image continuously" IsChecked="{Binding Preview}"/>
+                <CheckBox x:Name="cbPreview" Content="show Video / scan QR Code" Margin="0,38,9,0" VerticalAlignment="Top" HorizontalAlignment="Right" Width="176" ToolTip="Show Camera image continuously" IsChecked="{Binding Preview}"/>
                 <Button x:Name="btnReload" Content="q" HorizontalAlignment="Left" Margin="0,7,0,0" VerticalAlignment="Top" Height="23" FontFamily="Webdings" Width="26" Click="btnReload_Click" ToolTip="Reload Camera Config" IsEnabled="{Binding IsCameraEnabled}"/>
             </Grid>
         </GroupBox>
